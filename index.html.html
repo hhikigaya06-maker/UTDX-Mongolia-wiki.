@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UTDX Wiki • Монголын Эхний Wiki</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .font-display {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            font-weight: 600;
+        }
+
+        .glass {
+            background: rgba(15, 15, 25, 0.82);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(168, 85, 247, 0.12);
+        }
+
+        .wiki-container {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        .sidebar-link {
+            transition: all 0.15s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .sidebar-link:hover {
+            background-color: rgba(168, 85, 247, 0.08);
+            color: #c084fc;
+            padding-left: 1rem;
+        }
+        
+        .sidebar-link.active {
+            background-color: rgba(168, 85, 247, 0.15);
+            color: #a855f7;
+            border-left: 3px solid #a855f7;
+            padding-left: 1rem;
+        }
+
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+            animation: fadeInWiki 0.4s cubic-bezier(0.23, 1.0, 0.32, 1);
+        }
+
+        @keyframes fadeInWiki {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .wiki-card {
+            transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), 
+                       box-shadow 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .wiki-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        .tier-god { background: linear-gradient(90deg, #7c3aed, #c026d3); color: white; }
+        .tier-splus { background: #854d0e; color: #fefce8; }
+        .tier-s { background: #166534; color: #dcfce7; }
+
+        .soft-shadow {
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        .wiki-table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .wiki-table th {
+            background: #18181b;
+            font-weight: 600;
+            color: #c084fc;
+        }
+
+        .nav-active {
+            color: #a855f7;
+            position: relative;
+        }
+        
+        .nav-active:after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(to right, #a855f7, #22d3ee);
+        }
+
+        .data-note {
+            font-size: 0.75rem;
+            background: rgba(163, 163, 172, 0.08);
+            border-left: 3px solid #a1a1aa;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200">
+    <!-- Top Navigation -->
+    <nav class="sticky top-0 z-50 border-b border-white/10 bg-zinc-950/95 backdrop-blur-xl">
+        <div class="wiki-container px-6">
+            <div class="flex h-16 items-center justify-between">
+                <!-- Logo + Title -->
+                <div class="flex items-center gap-x-3">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-500 shadow-inner">
+                        <i class="fa-solid fa-chess-rook text-white text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-display text-3xl font-semibold tracking-[-1.5px]">UTDX</span>
+                        <span class="ml-1 text-xs align-super font-mono text-violet-400">WIKI</span>
+                    </div>
+                    <div class="ml-2 rounded-full border border-white/10 px-3 py-px text-[10px] font-medium tracking-wider text-zinc-400">МОНГОЛ</div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="hidden md:flex flex-1 max-w-md mx-8">
+                    <div class="relative w-full">
+                        <input id="global-search" 
+                               type="text" 
+                               placeholder="Нэгж, trait, relic хайх... (жишээ: Ruler, SJW)"
+                               class="w-full rounded-3xl border border-white/10 bg-zinc-900/70 py-2.5 pl-11 pr-4 text-sm placeholder:text-zinc-500 focus:outline-none focus:border-violet-500/50">
+                        <i class="fa-solid fa-search absolute left-4 top-3 text-zinc-500"></i>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-x-4">
+                    <!-- Patch Info -->
+                    <div class="hidden sm:flex items-center gap-x-2 rounded-3xl border border-white/10 bg-zinc-900/60 px-4 py-1.5 text-xs">
+                        <div class="flex items-center gap-x-1.5">
+                            <div class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></div>
+                            <span class="font-mono text-emerald-400">v3.0+</span>
+                        </div>
+                        <span class="text-zinc-400">•</span>
+                        <span class="text-zinc-400">2026.06</span>
+                    </div>
+
+                    <button onclick="showContributeModal()" 
+                            class="flex items-center gap-x-2 rounded-3xl border border-white/10 px-5 py-2 text-sm font-medium transition hover:bg-white/5">
+                        <i class="fa-solid fa-edit text-xs"></i>
+                        <span>Хувь нэмэр оруулах</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="wiki-container flex px-6 pt-6">
+        
+        <!-- LEFT SIDEBAR (Wiki Navigation) -->
+        <div class="hidden lg:block w-64 flex-shrink-0 pr-8">
+            <div class="sticky top-20 space-y-1 text-sm">
+                <div class="mb-3 px-3 text-xs font-semibold tracking-widest text-zinc-500">WIKI NAVIGATION</div>
+                
+                <div onclick="switchWikiPage('home')" class="sidebar-link active flex cursor-pointer items-center gap-x-3 rounded-2xl px-4 py-2.5 text-sm" id="nav-home">
+                    <i class="fa-solid fa-home w-4"></i>
+                    <span>Нүүр хуудас</span>
+                </div>
+                <div onclick="switchWikiPage('units')" class="sidebar-link flex cursor-pointer items-center gap-x-3 rounded-2xl px-4 py-2.5 text-sm" id="nav-units">
+                    <i class="fa-solid fa-chess w-4"></i>
+                    <span>Нэгжүүд &amp; Tier List</span>
+                </div>
+                <div onclick="switchWikiPage('traits')" class="sidebar-link flex cursor-pointer items-center gap-x-3 rounded-2xl px-4 py-2.5 text-sm" id="nav-traits">
+                    <i class="fa-solid fa-magic w-4"></i>
+                    <span>Trait-ууд</span>
+                </div>
+                <div onclick="switchWikiPage('relics')" class="sidebar-link flex cursor-pointer items-center gap-x-3 rounded-2xl px-4 py-2.5 text-sm" id="nav-relics">
+                    <i class="fa-solid fa-gem w-4"></i>
+                    <span>Relic-ууд</span>
+                </div>
+                <div onclick="switchWikiPage('farming')" class="sidebar-link flex cursor-pointer items-center gap-x-3 rounded-2xl px-4 py-2.5 text-sm" id="nav-farming">
+                    <i class="fa-solid fa-coins w-4"></i>
+                    <span>Gem тариалах</span>
+                </div>
+                <div onclick="switchWikiPage('codes')" class="sidebar-link flex cursor-pointer items-center gap-x-3 rounded-2xl px-4 py-2.5 text-sm" id="nav-codes">
+                    <i class="fa-solid fa-ticket w-4"></i>
+                    <span>Код &amp; Universal Gem</span>
+                </div>
+                <div onclick="switchWikiPage('update-guide')" class="sidebar-link flex cursor-pointer items-center gap-x-3 rounded-2xl px-4 py-2.5 text-sm" id="nav-update-guide">
+                    <i class="fa-solid fa-sync w-4"></i>
+                    <span>Update-ийн дараа засах</span>
+                </div>
+                <div onclick="switchWikiPage('teams')" class="sidebar-link flex cursor-pointer items-center gap-x-3 rounded-2xl px-4 py-2.5 text-sm" id="nav-teams">
+                    <i class="fa-solid fa-users w-4"></i>
+                    <span>Meta Team Builds</span>
+                </div>
+
+                <div class="pt-6 mt-6 border-t border-white/10 px-3">
+                    <div class="text-[10px] text-zinc-500 mb-2">ЭХНИЙ МОНГОЛ WIKI</div>
+                    <div class="text-xs leading-snug text-zinc-400">
+                        Чи энэ wiki-г хөгжүүлж, 
+                        Монголын UTDX тоглогчдод тусалж байна.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="flex-1 min-w-0 max-w-4xl pb-16">
+            
+            <!-- HOME -->
+            <div id="page-home" class="content-section active">
+                <div class="mb-8">
+                    <div class="inline-flex items-center rounded-full border border-white/10 px-4 py-1 text-xs tracking-[1.5px] text-violet-400 mb-3">МОНГОЛЫН ЭХНИЙ UTDX WIKI</div>
+                    <h1 class="font-display text-6xl tracking-[-2.5px] leading-none">Universal Tower Defense X</h1>
+                    <p class="mt-3 max-w-lg text-xl text-zinc-400">Монгол хэл дээрх бүрэн гарын авлага • Trait • Relic • Tier List • Gem Farming</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div onclick="switchWikiPage('units')" class="wiki-card cursor-pointer glass rounded-3xl p-6 border border-white/10 hover:border-violet-500/30">
+                        <div class="text-violet-400 mb-3"><i class="fa-solid fa-chess text-3xl"></i></div>
+                        <div class="font-semibold text-xl">Tier List &amp; Units</div>
+                        <div class="text-sm text-zinc-400 mt-2">Ruler trait-тай шилдэг нэгжүүд</div>
+                    </div>
+                    <div onclick="switchWikiPage('farming')" class="wiki-card cursor-pointer glass rounded-3xl p-6 border border-white/10 hover:border-violet-500/30">
+                        <div class="text-amber-400 mb-3"><i class="fa-solid fa-coins text-3xl"></i></div>
+                        <div class="font-semibold text-xl">Gem Farming</div>
+                        <div class="text-sm text-zinc-400 mt-2">Өдөрт 1000+ gem авах арга</div>
+                    </div>
+                    <div onclick="switchWikiPage('update-guide')" class="wiki-card cursor-pointer glass rounded-3xl p-6 border border-white/10 hover:border-violet-500/30">
+                        <div class="text-emerald-400 mb-3"><i class="fa-solid fa-sync text-3xl"></i></div>
+                        <div class="font-semibold text-xl">Update-ийн дараа</div>
+                        <div class="text-sm text-zinc-400 mt-2">Шинэ patch-д хэрхэн шинэчлэх вэ</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- UNITS & TIER LIST -->
+            <div id="page-units" class="content-section">
+                <div class="flex items-end justify-between mb-6">
+                    <div>
+                        <h2 class="font-display text-4xl tracking-tight">Нэгжүүд &amp; Tier List</h2>
+                        <p class="text-zinc-400">Latest Meta (Discord Build Posts - June 2026) • Ruler = God Tier • Fused Warrior Set шинэ meta relic</p>
+                    </div>
+                    <div class="text-xs px-3 py-1 rounded-full border border-white/10 font-mono">Data: 2026.06</div>
+                </div>
+
+                <!-- Dynamic Tier List will be injected here by JS -->
+                <div id="tier-list-container" class="glass rounded-3xl border border-white/10 overflow-hidden"></div>
+                
+                <div class="mt-4 text-xs text-zinc-500 px-2">
+                    Зөвлөмж: Ruler trait-ыг зөвхөн God / S+ нэгжүүдэд зарцуул. Бусад нэгжүүдэд Astral эсвэл Eternal хангалттай.
+                </div>
+            </div>
+
+            <!-- TRAITS -->
+            <div id="page-traits" class="content-section">
+                <h2 class="font-display text-4xl tracking-tight mb-6">Trait-ууд</h2>
+                
+                <div id="traits-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                
+                <div class="mt-8 data-note rounded-2xl p-5 text-xs text-zinc-400">
+                    <strong class="text-white">Хэрхэн засах вэ?</strong><br>
+                    traitsContainer доторх JS массивт шинэ trait нэмж болно. Дараа нь шинэ update гарахад хялбар.
+                </div>
+            </div>
+
+            <!-- RELICS -->
+            <div id="page-relics" class="content-section">
+                <h2 class="font-display text-4xl tracking-tight mb-6">Relic-ууд</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="wiki-card glass rounded-3xl p-7 border border-white/10">
+                        <div class="text-xs uppercase tracking-[2px] text-violet-400 mb-1">BEST OVERALL (DPS)</div>
+                        <div class="text-3xl font-semibold tracking-tight">Warlord Set</div>
+                        <div class="mt-3 text-sm text-zinc-400">Ихэнх Meta DPS/CC нэгжүүдэд шилдэг. All DMG + Crit Rate гол.</div>
+                        
+                        <div class="mt-6 space-y-2 text-sm">
+                            <div class="flex justify-between"><span class="text-zinc-400">Substats</span> <span>CRATE > DMG > CDMG / EDMG</span></div>
+                            <div class="flex justify-between"><span class="text-zinc-400">Accessory</span> <span>Shadow Reaper Necklace / Warlord Hat / Ninja Headband</span></div>
+                        </div>
+                    </div>
+
+                    <div class="wiki-card glass rounded-3xl p-7 border border-white/10">
+                        <div class="text-xs uppercase tracking-[2px] text-emerald-400 mb-1">TOP FOR FUSED UNITS</div>
+                        <div class="text-3xl font-semibold tracking-tight">Fused Warrior Set</div>
+                        <div class="mt-3 text-sm text-zinc-400">Ultimate Fused Warrior, Angel Born in Hell (Gogeta), Merciless God (Goku Black) зэрэгт шилдэг.</div>
+                        
+                        <div class="mt-6 space-y-2 text-sm">
+                            <div class="flex justify-between"><span class="text-zinc-400">Main Stats</span> <span>DMG / DMG</span></div>
+                            <div class="flex justify-between"><span class="text-zinc-400">Accessory</span> <span>Fused Warrior Earrings (Elemental DMG)</span></div>
+                            <div class="flex justify-between"><span class="text-zinc-400">Substats</span> <span>CRATE > DMG > CDMG</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4 col-span-1 lg:col-span-2">
+                        <div class="wiki-card glass rounded-3xl p-5 border border-white/10">
+                            <div class="font-semibold">Sorcerer Hunter Set</div>
+                            <div class="text-xs text-zinc-500 mt-1">The Strongest of Today (Gojo) зэрэг Mage/CC нэгжүүдэд тохиромжтой. Strongest Sorcerers Glasses accessory.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GEM FARMING -->
+            <div id="page-farming" class="content-section">
+                <h2 class="font-display text-4xl tracking-tight mb-6">Gem тариалах шилдэг арга</h2>
+                
+                <div id="farming-container" class="space-y-4"></div>
+            </div>
+
+            <!-- CODES & UNIVERSAL GEM -->
+            <div id="page-codes" class="content-section">
+                <h2 class="font-display text-4xl tracking-tight mb-6">Код &amp; Universal Gem</h2>
+                
+                <div class="glass rounded-3xl p-6 border border-white/10 mb-6">
+                    <div class="text-sm text-zinc-400 mb-4">Universal Gem бол өндөр үнэ цэнэтэй валют. Codes-оос их хэмжээгээр Trait Reroll, Gems, Gold авч болно. Шинэ код гарах бүр шалгаарай.</div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="wiki-table w-full text-sm">
+                            <thead>
+                                <tr class="border-b border-white/10">
+                                    <th class="px-4 py-3 text-left">Код</th>
+                                    <th class="px-4 py-3 text-left">Rewards</th>
+                                </tr>
+                            </thead>
+                            <tbody id="codes-table-body" class="divide-y divide-white/10 text-xs"></tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-4 text-xs text-zinc-500">
+                        Код оруулах: Game доторх Redeem Code хэсэг. Level шаардлага байж болно.
+                    </div>
+                </div>
+            </div>
+
+            <!-- META TEAM BUILDS -->
+            <div id="page-teams" class="content-section">
+                <div class="mb-6">
+                    <h2 class="font-display text-4xl tracking-tight">Meta Team Builds</h2>
+                    <p class="text-zinc-400">Update 3.0+ • Best teams + replacements (Image-аас)</p>
+                </div>
+
+                <div class="space-y-8">
+                    <!-- Best Team -->
+                    <div>
+                        <div class="flex items-center gap-x-3 mb-3">
+                            <span class="px-4 py-1 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white text-sm font-semibold">BEST TEAM</span>
+                        </div>
+                        <div class="glass rounded-3xl p-5 border border-white/10">
+                            <div class="flex flex-wrap gap-2">
+                                <div class="px-3.5 py-2 rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 text-white text-xs font-medium shadow">Angel Born in Hell</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500 text-white text-xs font-medium shadow">Ultimate Fused Warrior</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 text-white text-xs font-medium shadow">Merciless God</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white text-xs font-medium shadow">Prodigy Mage</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-white/10 text-emerald-400 text-xs border border-white/20">+ Replacements: Nursefather, The Drink, DRIVE, SYNCHRO</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dragonball Team -->
+                    <div>
+                        <div class="flex items-center gap-x-3 mb-3">
+                            <span class="px-4 py-1 rounded-full bg-yellow-500 text-black text-sm font-semibold">DRAGONBALL</span>
+                        </div>
+                        <div class="glass rounded-3xl p-5 border border-white/10">
+                            <div class="flex flex-wrap gap-2">
+                                <div class="px-3.5 py-2 rounded-2xl bg-gradient-to-br from-orange-500 to-yellow-500 text-white text-xs font-medium shadow">Angel Born in Hell</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-500 text-white text-xs font-medium shadow">Super Goku (Marked)</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-gradient-to-br from-amber-500 to-yellow-600 text-white text-xs font-medium shadow">Limit Breaker Prince</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-500 text-white text-xs font-medium shadow">The Strongest of Today</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-white/10 text-emerald-400 text-xs">+ Replacements: Merciless God, The Drink, Rohen & Robot 16</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- One Piece Team -->
+                    <div>
+                        <div class="flex items-center gap-x-3 mb-3">
+                            <span class="px-4 py-1 rounded-full bg-emerald-500 text-white text-sm font-semibold">ONE PIECE</span>
+                        </div>
+                        <div class="glass rounded-3xl p-5 border border-white/10">
+                            <div class="flex flex-wrap gap-2">
+                                <div class="px-3.5 py-2 rounded-2xl bg-zinc-800 text-white text-xs font-medium border border-white/10">Triple Threat (Unrivaled)</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-zinc-800 text-white text-xs font-medium border border-white/10">Pirate King (Voyage)</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-zinc-800 text-white text-xs font-medium border border-white/10">Joyful Captain</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-zinc-800 text-white text-xs font-medium border border-white/10">Virtual Idol (Super Star)</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-white/5 text-emerald-400 text-xs border border-white/10">+ Replacements: Quake Warlord, Marine Hero, Strongest Swordsman</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Crit Team -->
+                    <div>
+                        <div class="flex items-center gap-x-3 mb-3">
+                            <span class="px-4 py-1 rounded-full bg-pink-500 text-white text-sm font-semibold">CRIT TEAM</span>
+                        </div>
+                        <div class="glass rounded-3xl p-5 border border-white/10">
+                            <div class="flex flex-wrap gap-2">
+                                <div class="px-3.5 py-2 rounded-2xl bg-zinc-800 text-white text-xs font-medium border border-white/10">Triple Threat (Unrivaled)</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-zinc-800 text-white text-xs font-medium border border-white/10">King Sailor (Unrivaled)</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-zinc-800 text-white text-xs font-medium border border-white/10">Prodigy Mage (Apprentice)</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-zinc-800 text-white text-xs font-medium border border-white/10">Nursefather (Thumb)</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-white/5 text-emerald-400 text-xs border border-white/10">+ Replacements: Ancient Mage, Marine Hero, Quake Warlord, The Strongest of Today</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DoT Team -->
+                    <div>
+                        <div class="flex items-center gap-x-3 mb-3">
+                            <span class="px-4 py-1 rounded-full bg-green-500 text-white text-sm font-semibold">DOT TEAM</span>
+                        </div>
+                        <div class="glass rounded-3xl p-5 border border-white/10">
+                            <div class="flex flex-wrap gap-2">
+                                <div class="px-3.5 py-2 rounded-2xl bg-zinc-800 text-white text-xs font-medium border border-white/10">Merciless God</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-zinc-800 text-white text-xs font-medium border border-white/10">Crow Shinobi (Reawakened)</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-zinc-800 text-white text-xs font-medium border border-white/10">Virtual Idol (Super Star)</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-zinc-800 text-white text-xs font-medium border border-white/10">Prodigy Mage (Apprentice)</div>
+                                <div class="px-3.5 py-2 rounded-2xl bg-white/5 text-emerald-400 text-xs border border-white/10">+ Replacements: Devil Hunter, Revolutionary Chief, Alpha Devil, Spade, Ant King</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-xs text-zinc-500 mt-4">
+                        Эдгээр team-уудыг зөвхөн лавлагаа болгон ашигла. Meta өөрчлөгдөж болно. Синхро, DRIVE, EXC RELIC зэрэгт анхаар.
+                    </div>
+                </div>
+            </div>
+
+            <!-- UPDATE GUIDE -->
+            <div id="page-update-guide" class="content-section">
+                <h2 class="font-display text-4xl tracking-tight mb-6">Дараагийн Update гарахад хэрхэн засах вэ?</h2>
+                
+                <div class="glass rounded-3xl p-8 border border-white/10">
+                    <div class="prose prose-invert max-w-none text-sm">
+                        <p>Энэ wiki-г <strong>хялбархан шинэчлэх</strong> боломжтой болгосон.</p>
+                        
+                        <ol class="mt-6 space-y-4 list-decimal pl-5">
+                            <li><strong>JS DATA-г зас</strong><br>
+                                Файлын доод хэсэгт байгаа <code>UTDX_DATA</code> объектийг нээ. Тэнд units, traits, gemMethods массивууд байгаа.</li>
+                            <li><strong>Шинэ нэгж нэмэх</strong><br>
+                                units массивт шинэ object нэм. tier, trait, relic гэх мэт талбаруудыг бөглө.</li>
+                            <li><strong>Шинэ trait нэмэх</strong><br>
+                                traits массивт нэмээд traits-container-г дахин render хийнэ (эсвэл refresh).</li>
+                            <li><strong>Хадгалах</strong><br>
+                                Файлыг хадгалаад дахин нээ. Бүх зүйл автоматаар шинэчлэгдэнэ.</li>
+                        </ol>
+                        
+                        <div class="mt-8 p-5 bg-zinc-900/70 rounded-2xl text-xs border border-white/10">
+                            <strong>Зөвлөмж:</strong> Хэрэв та GitHub дээр байршуулахыг хүсвэл надад хэл. Би танд бүрэн GitHub-ready хувилбар өгнө.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- RIGHT SIDEBAR -->
+        <div class="hidden xl:block w-72 flex-shrink-0 pl-8">
+            <div class="sticky top-20 space-y-6">
+                <div class="glass rounded-3xl p-5 border border-white/10">
+                    <div class="text-xs uppercase tracking-widest text-zinc-500 mb-3">QUICK FACTS</div>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between"><span class="text-zinc-400">Current Patch</span> <span class="font-mono">3.0+</span></div>
+                        <div class="flex justify-between"><span class="text-zinc-400">Best Trait</span> <span class="text-violet-400">Ruler (0.1%)</span></div>
+                        <div class="flex justify-between"><span class="text-zinc-400">Best Relic Set</span> <span>Warlord</span></div>
+                    </div>
+                </div>
+
+                <div onclick="switchWikiPage('update-guide')" class="cursor-pointer glass rounded-3xl p-5 border border-white/10 hover:border-emerald-500/40 transition-colors">
+                    <div class="flex items-center gap-x-2 text-emerald-400 mb-2">
+                        <i class="fa-solid fa-sync"></i>
+                        <span class="font-semibold text-sm">Update-ийн дараа</span>
+                    </div>
+                    <div class="text-xs text-zinc-400">Шинэ patch гарахад хэрхэн хурдан шинэчлэх талаар унш.</div>
+                </div>
+
+                <div class="text-[10px] text-zinc-500 px-1 leading-tight">
+                    Энэ бол таны эхний монгол wiki. 
+                    Цааш нь хөгжүүлэхийг хүсвэл надад хэлээрэй.
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- Contribute Modal -->
+    <div id="contribute-modal" onclick="if (event.target.id === 'contribute-modal') hideContributeModal()" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm">
+        <div onclick="event.stopImmediatePropagation()" class="glass max-w-md w-full mx-4 rounded-3xl p-8 border border-white/10">
+            <h3 class="font-display text-2xl mb-4">Хувь нэмэр оруулах</h3>
+            <p class="text-sm text-zinc-400 mb-6">Чи энэ wiki-г сайжруулахыг хүсвэл:</p>
+            
+            <ul class="text-sm space-y-3 mb-8">
+                <li class="flex gap-3"><span class="text-violet-400">1.</span> Шинэ мэдээлэл (unit, trait, farming method) илгээ</li>
+                <li class="flex gap-3"><span class="text-violet-400">2.</span> Алдаа засах</li>
+                <li class="flex gap-3"><span class="text-violet-400">3.</span> UI сайжруулах санал өгөх</li>
+            </ul>
+            
+            <div class="flex gap-3">
+                <button onclick="hideContributeModal()" class="flex-1 rounded-3xl border border-white/10 py-3 text-sm">Хаах</button>
+                <button onclick="copyDataForContribution()" class="flex-1 rounded-3xl bg-white text-zinc-950 py-3 text-sm font-medium">Data хуулах</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== UTDX DATA - EASY TO UPDATE ====================
+        const UTDX_DATA = {
+            currentPatch: "3.0+ (Latest Meta)",
+            lastUpdated: "2026.06.09 - Discord Build Posts (ValeMTr, Alvich, etc.)",
+
+            units: [
+                // Meta DPS - Updated from latest Discord builds (June 2026)
+                { name: "Ultimate Fused Warrior (Vegito Blue)", tier: "GOD", trait: "Ruler", relic: "Fused Warrior Set (Dmg/Dmg) + Fused Warrior Earrings", note: "Boundless. Crit + DoT. Fused Warrior set шилдэг. CRATE > DMG > CDMG." },
+                { name: "The Drink (Trunks / Super Rage)", tier: "GOD", trait: "Ruler", relic: "Fused Warrior Set + Ninja Headband (Elemental DMG)", note: "Secret unit. Insanely high DPS + slow/confusion support. CDMG top, DMG leg. Бугged боловч маш хүчтэй." },
+                { name: "Triple Threat (Zoro)", tier: "GOD", trait: "Ruler", relic: "Warlord Set + Biju Energy", note: "Unrivaled. Leader buff + DoT. C DMG / DMG / E dmg substats." },
+                { name: "King Sailor (Sinbad)", tier: "GOD", trait: "Ruler", relic: "Warlord Set (CDMG/DMG) + Junior Ninja Headband", note: "Unrivaled. Crit based ground unit. Leader slot-д buff авна." },
+                { name: "NurseFather (Valencina / Thumb)", tier: "GOD", trait: "Ruler", relic: "Warlord Set + Reaper Necklace (Elemental DMG)", note: "Exclusive. High DPS + burn. CRATE > DMG > CDMG. Boss killer." },
+                { name: "Merciless God (Goku Black)", tier: "GOD", trait: "Ruler", relic: "Fused Warrior Set (DMG/DMG/Elemental)", note: "Universal. 3 paths. Top path хамгийн сайн (clones + nuke). Element advantage чухал." },
+                { name: "Joyful Captain (Luffy)", tier: "GOD", trait: "Ruler", relic: "Warlord Set + Shadow Reaper Necklace", note: "Universal. 3 paths. Top path AOE DPS. Element dependent (2.5x advantage)." },
+                { name: "Angel Born in Hell (Gogeta)", tier: "GOD", trait: "Ruler", relic: "Fused Warrior Set (DMG/DMG) + Fused Warrior Earrings", note: "Unrivaled. Strong support + DPS + Leader buff. DMG/SPA substats." },
+                { name: "Pirate King (Roger / Voyage)", tier: "GOD", trait: "Ruler", relic: "FULL Warlord Set (DMG/DMG + CD/CRIT DMG)", note: "Secret. Good support + DPS. Quake Warlord-той synergy." },
+
+                // Meta CC / Hybrid
+                { name: "The Strongest of Today (Gojo)", tier: "S+", trait: "Ruler", relic: "Sorcerer Hunter Set + Strongest Sorcerers Glasses", note: "Boundless. Crowd control + DPS + nuke. CRIT DMG / DMG / E DMG." },
+                { name: "Quake Warlord (Whitebeard / Destroyer)", tier: "S+", trait: "Ruler", relic: "Warlord Set + Accessory (Crit build: CDMG/DMG/Elemental)", note: "Exclusive. Ground/water. Self-buff + nuke. Warlord Ship raid-оос авна." },
+                { name: "Ancient Mage (Frieren / Sage)", tier: "S+", trait: "Ruler", relic: "Warlord Set (DMG or C DMG/DMG) + Warlord Hat", note: "Secret. Hybrid placement + hyper armor + shield break. Versatile." },
+                { name: "Devil Hunter (Dante / Mercenary)", tier: "S+", trait: "Astral (Ruler alternative)", relic: "Reanimated Set / Bio-Android (with Bleed DoT) or Bio-Android + Biju", note: "Exclusive. Good DoT. Team dependent. DoT / Cooldown / C Rate substats." },
+                { name: "Alpha Devil (Vergil / Omega)", tier: "S+", trait: "Duelist (Ruler alt)", relic: "Warlord Set + Bloodline (C DMG / DMG / E DMG)", note: "Exclusive. Pairs well with Dante. Duelist build recommended." },
+
+                // Meta Support
+                { name: "Prodigy Mage (Apprentice)", tier: "S", trait: "Ruler / Astral", relic: "Warlord Set", note: "Support staple." }
+            ],
+
+            traits: [
+                { name: "Ruler", rarity: "0.1%", tier: "GOD", desc: "Бүх mode-д хамгийн хүчтэй. DPS болон hybrid нэгжүүдэд заавал ав." },
+                { name: "Astral", rarity: "~277 pity", tier: "S+", desc: "DOT stacking хийдэг нэгжүүдэд (Kyito, Ace, Spade) шилдэг." },
+                { name: "Eternal", rarity: "High", tier: "S", desc: "Урт тоглолт, survival mode-д маш сайн." },
+                { name: "Fission", rarity: "High", tier: "S", desc: "Burst damage, quick clear-д тохиромжтой." },
+                { name: "Duelist", rarity: "0.8%", tier: "A+", desc: "1-2 placement нэгжүүдэд (tank/DPS) хүчтэй." }
+            ],
+
+            gemMethods: [
+                { rank: "S+", method: "Redemption Codes", detail: "PirateKing!, 100kInterestedWanoP2! гэх мэт. 10k+ Gems + их Universal Gem өгнө.", time: "1 мин" },
+                { rank: "S+", method: "Daily / Half-hour Challenges", detail: "500~1000 Gems + 1-3 Trait Rerolls. Өдөр бүр хийх ёстой.", time: "10-15 мин" },
+                { rank: "S", method: "Virtual Realm Hard", detail: "~1000 Gems. Сайн багтай бол хий.", time: "20-30 мин" },
+                { rank: "A", method: "Story Mode (Act 15+)", detail: "~400 Gems per Act. Тогтвортой.", time: "15-25 мин" },
+                { rank: "A", method: "Blitz Mode", detail: "~200 Gems per run. Маш хурдан.", time: "5-7 мин" },
+                { rank: "B", method: "Admiral Defense + Pirate Blitz", detail: "Өдөрт 100+ reroll боломжтой.", time: "Daily" }
+            ],
+
+            codes: [
+                { code: "StayTunedDBS!", rewards: "150 Rerolls, 200k Universal Gems P2, 100k Universal Gems" },
+                { code: "DBSUpdPatch!", rewards: "100 Rerolls, 100k Universal Gems" },
+                { code: "UniversalInfo3.0Part2!", rewards: "200 Trait Rerolls, 100k Universal Gems P2, 50 Stat Rerolls, 25 Stat Locks, 25 Relic Rerolls, 10k gems, 1 Max XP Food" },
+                { code: "300kInterestedBeast", rewards: "200 Trait Rerolls, 100k Universal Gems P2, 50 Stat Rerolls, 25 Stat Locks, 25 Relic Rerolls, 10k gems, 1 Max XP Food" },
+                { code: "275kInterestedBeast!", rewards: "200 Trait Rerolls, 100k Universal Gems P2, 100k Universal Gems P1, 10k gems, Mythic Higurama + Evo Items" },
+                { code: "200kInterestedBeast!", rewards: "200 Rerolls, 100k Universal Gems Part 2" },
+                { code: "3.0Part2Update!", rewards: "50 Trait Rerolls, 25 Relic Rerolls, 5,000 Gems, 30,000 Gold" },
+                { code: "FusionUpdate!", rewards: "50 Trait Rerolls, 15 Relic Rerolls, 20 Stat Rerolls, 20 Stat Locks, 5,000 Gems, 30,000 Gold (Level 15+)" },
+                { code: "MercilessGodIsHere!", rewards: "100 Trait Rerolls, 35,000 Universal Gems S1 P2, 10,000 Gems, 100,000 Gold (Level 30+)" },
+                { code: "NewBattlePass!!", rewards: "25 Trait Rerolls, 10 Relic Rerolls, 5,000 Gems, 10,000 Gold" },
+                { code: "UniversalDelay1!", rewards: "150 Trait Rerolls, 2 The Drinks Sword, 50,000 Universal Gems S1 P2, 10,000 Gems, 100,000 Gold" },
+                { code: "UniversalDelay2!", rewards: "50,000 Universal Gems S1 P2, 50 Trait Rerolls, 10 Sky/Holy/Petal Fragments, 25 Stat Locks" },
+                { code: "UniversalDelay3!", rewards: "100,000 Universal Gems Part 1, 10 Phantom/Ocean/Holy Fragments, 30 Relic Rerolls" },
+                { code: "UniversalDelay4!", rewards: "200 Trait Rerolls, 10 Burning/Frozen Fragments, 2,000 Zeny" },
+                { code: "UniversalDelay5!", rewards: "100 Trait Rerolls, 5 Universal Fragments, 10 Frozen Fragments, 30 Saiyan Fragments, 50 Zen Beans" },
+                { code: "300KInterestedUtopia!", rewards: "300 Trait Rerolls, 300K Universal Gems, 300K Gold, 3 Luck/Ultra Luck Potions, 30 Kitsunox Fight Key L4, 1 Madara Secrets" },
+                { code: "275kInterestedUtopia!", rewards: "300 Trait Rerolls, 200k Universal Gems, 20k Gems" },
+                { code: "250kInterestedUtopia!", rewards: "150 Trait Rerolls, 50k Universal Gems, Sabo + Evo Items" },
+                { code: "200kInterestedUtopia", rewards: "150 Trait Rerolls, 100k Universal Gems" },
+                { code: "3.0Part1.5!", rewards: "50 Trait Rerolls, 50 Relic Rerolls, 5,000 Gems, 50,000 Gold" },
+                { code: "PirateKing!", rewards: "100 Trait Rerolls, 150k Universal Gems S1, 10k Gems, 100k Gold (Level 30+)" },
+                { code: "subto_s3resutiaru!", rewards: "Free Rewards" },
+                { code: "SmallUtopiaPatch!", rewards: "Free Rewards" }
+            ]
+        };
+
+        // ==================== RENDER FUNCTIONS ====================
+        function renderTierList() {
+            const container = document.getElementById('tier-list-container');
+            if (!container) return;
+
+            let html = `
+                <table class="wiki-table w-full text-sm">
+                    <thead>
+                        <tr class="border-b border-white/10">
+                            <th class="px-6 py-4 text-left w-20">Tier</th>
+                            <th class="px-6 py-4 text-left">Unit</th>
+                            <th class="px-6 py-4 text-left">Best Trait</th>
+                            <th class="px-6 py-4 text-left hidden md:table-cell">Best Relic</th>
+                            <th class="px-6 py-4 text-left hidden lg:table-cell">Тайлбар</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/10">
+            `;
+
+            UTDX_DATA.units.forEach(unit => {
+                let tierClass = 'tier-s';
+                if (unit.tier === 'GOD') tierClass = 'tier-god';
+                else if (unit.tier === 'S+') tierClass = 'tier-splus';
+
+                html += `
+                    <tr class="hover:bg-white/5 transition-colors">
+                        <td class="px-6 py-4"><span class="tier-badge px-3 py-0.5 rounded-full text-xs font-bold ${tierClass}">${unit.tier}</span></td>
+                        <td class="px-6 py-4 font-semibold">${unit.name}</td>
+                        <td class="px-6 py-4"><span class="inline-block rounded-full bg-white/10 px-3 py-px text-xs">${unit.trait}</span></td>
+                        <td class="px-6 py-4 text-xs text-zinc-400 hidden md:table-cell">${unit.relic}</td>
+                        <td class="px-6 py-4 text-xs text-zinc-400 hidden lg:table-cell">${unit.note}</td>
+                    </tr>
+                `;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        function renderTraits() {
+            const container = document.getElementById('traits-container');
+            if (!container) return;
+
+            let html = '';
+            UTDX_DATA.traits.forEach(trait => {
+                const tierColor = trait.tier === 'GOD' ? 'text-violet-400' : trait.tier === 'S+' ? 'text-amber-400' : 'text-emerald-400';
+                
+                html += `
+                    <div class="wiki-card glass rounded-3xl p-6 border border-white/10">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div class="font-semibold text-2xl tracking-tight">${trait.name}</div>
+                                <div class="text-xs mt-1 ${tierColor}">${trait.tier} TIER • ${trait.rarity}</div>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-sm text-zinc-400 leading-relaxed">${trait.desc}</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function renderFarming() {
+            const container = document.getElementById('farming-container');
+            if (!container) return;
+
+            let html = '';
+            UTDX_DATA.gemMethods.forEach(method => {
+                const rankColor = method.rank === 'S+' ? 'text-emerald-400' : method.rank === 'S' ? 'text-amber-400' : 'text-zinc-400';
+                
+                html += `
+                    <div class="wiki-card glass rounded-3xl p-6 border border-white/10 flex flex-col md:flex-row md:items-center gap-6">
+                        <div class="md:w-28 flex-shrink-0">
+                            <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 ${rankColor}">${method.rank}</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-semibold">${method.method}</div>
+                            <div class="text-sm text-zinc-400 mt-1">${method.detail}</div>
+                        </div>
+                        <div class="md:text-right text-xs text-zinc-500 flex-shrink-0">
+                            ${method.time}
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function renderCodes() {
+            const tbody = document.getElementById('codes-table-body');
+            if (!tbody || !UTDX_DATA.codes) return;
+
+            let html = '';
+            UTDX_DATA.codes.forEach(item => {
+                html += `
+                    <tr class="hover:bg-white/5 transition-colors">
+                        <td class="px-4 py-2.5 font-mono text-emerald-400">${item.code}</td>
+                        <td class="px-4 py-2.5 text-zinc-300">${item.rewards}</td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        // ==================== PAGE SWITCHING ====================
+        let currentPage = 'home';
+
+        function switchWikiPage(page) {
+            // Hide all
+            document.querySelectorAll('.content-section').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Show target
+            const target = document.getElementById('page-' + page);
+            if (target) {
+                target.classList.add('active');
+            }
+
+            // Update sidebar active state
+            document.querySelectorAll('[id^="nav-"]').forEach(el => {
+                el.classList.remove('active');
+                if (el.id === 'nav-' + page) {
+                    el.classList.add('active');
+                }
+            });
+
+            currentPage = page;
+            playSoftWikiSound();
+        }
+
+        // ==================== SOFT SOUND ====================
+        function playSoftWikiSound() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioContext();
+                const now = ctx.currentTime;
+
+                // Main soft low tone
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const filter = ctx.createBiquadFilter();
+
+                osc.type = 'sine';
+                osc.frequency.value = 174; // very soft F
+                filter.type = 'lowpass';
+                filter.frequency.value = 580;
+
+                gain.gain.value = 0;
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.18, now + 0.07);
+                gain.gain.linearRampToValueAtTime(0.0001, now + 1.05);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 1.2);
+
+                // Subtle warm layer
+                const osc2 = ctx.createOscillator();
+                const gain2 = ctx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.value = 261;
+                gain2.gain.value = 0;
+                gain2.gain.setValueAtTime(0, now);
+                gain2.gain.linearRampToValueAtTime(0.07, now + 0.1);
+                gain2.gain.linearRampToValueAtTime(0.0001, now + 0.75);
+                osc2.connect(gain2);
+                gain2.connect(ctx.destination);
+                osc2.start(now);
+                osc2.stop(now + 0.9);
+
+            } catch(e) {}
+        }
+
+        // ==================== SEARCH ====================
+        function setupSearch() {
+            const searchInput = document.getElementById('global-search');
+            if (!searchInput) return;
+
+            searchInput.addEventListener('input', () => {
+                const term = searchInput.value.toLowerCase().trim();
+                if (!term) return;
+
+                // Simple search - switch to units page and highlight if possible
+                if (currentPage !== 'units') {
+                    switchWikiPage('units');
+                }
+
+                // Future: highlight matching rows
+                setTimeout(() => {
+                    const rows = document.querySelectorAll('#tier-list-container tr');
+                    rows.forEach(row => {
+                        if (row.textContent.toLowerCase().includes(term)) {
+                            row.style.background = 'rgba(168, 85, 247, 0.1)';
+                            setTimeout(() => {
+                                row.style.background = '';
+                            }, 2200);
+                        }
+                    });
+                }, 300);
+            });
+
+            // Enter key focuses first result
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    searchInput.blur();
+                }
+            });
+        }
+
+        // ==================== MODALS ====================
+        function showContributeModal() {
+            document.getElementById('contribute-modal').classList.remove('hidden');
+            document.getElementById('contribute-modal').classList.add('flex');
+        }
+
+        function hideContributeModal() {
+            const modal = document.getElementById('contribute-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        function copyDataForContribution() {
+            const dataStr = JSON.stringify(UTDX_DATA, null, 2);
+            navigator.clipboard.writeText(dataStr).then(() => {
+                alert('DATA хуулагдлаа! Discord эсвэл надад илгээнэ үү.');
+                hideContributeModal();
+            }).catch(() => {
+                prompt('Доорх DATA-г хуулж авна уу:', dataStr);
+                hideContributeModal();
+            });
+        }
+
+        // ==================== INIT ====================
+        function initWiki() {
+            // Render all dynamic content
+            renderTierList();
+            renderTraits();
+            renderFarming();
+            renderCodes();
+
+            // Setup search
+            setupSearch();
+
+            // Default active nav
+            const homeNav = document.getElementById('nav-home');
+            if (homeNav) homeNav.classList.add('active');
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.key === '/' && document.activeElement.tagName === 'BODY') {
+                    e.preventDefault();
+                    const search = document.getElementById('global-search');
+                    if (search) search.focus();
+                }
+                
+                if (e.key.toLowerCase() === 'h' && e.target.tagName === 'BODY') {
+                    // Hachiman easter egg
+                    const quotes = [
+                        "Залуу нас бол худал...",
+                        "Хүмүүс өөрчлөгддөггүй.",
+                        "Найдвар бол хамгийн том дайсан."
+                    ];
+                    const toast = document.createElement('div');
+                    toast.className = 'fixed bottom-8 left-1/2 -translate-x-1/2 px-6 py-3 rounded-3xl glass text-sm';
+                    toast.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+                    document.body.appendChild(toast);
+                    setTimeout(() => toast.remove(), 2400);
+                }
+            });
+
+            // Welcome note for first Mongolian wiki
+            console.log('%c[UTDX Wiki v2] Монголын эхний UTDX wiki бэлэн боллоо. Data засахад хялбар.', 'color:#666');
+        }
+
+        window.onload = initWiki;
+    </script>
+</body>
+</html>
